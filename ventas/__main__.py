@@ -13,30 +13,41 @@ from .datos import generar
 from .limpieza import limpiar
 from .prevision import comparar
 
+# Colores de la web: fondo oscuro, azul y amarillo.
+ESTILO = {
+    "figure.facecolor": "#0e1318", "axes.facecolor": "#0e1318", "savefig.facecolor": "#0e1318",
+    "text.color": "#f2f5f7", "axes.labelcolor": "#a6b3bd", "axes.edgecolor": "#2d3841",
+    "xtick.color": "#a6b3bd", "ytick.color": "#a6b3bd", "grid.color": "#2d3841",
+    "axes.grid": True, "axes.grid.axis": "y", "axes.axisbelow": True,
+    "axes.spines.top": False, "axes.spines.right": False, "axes.spines.left": False,
+    "font.size": 11, "axes.titlesize": 13, "axes.titleweight": "bold", "axes.titlelocation": "left",
+    "legend.frameon": False,
+}
+BLANCO, AZUL, AMARILLO, GRIS = "#f2f5f7", "#93a4ff", "#ffd84a", "#a6b3bd"
+
+TILDES = {"Alimentacion": "Alimentación", "Electronica": "Electrónica"}
 ESTILOS = {
-    "real": ("Real", "#1b1f24", "-"),
-    "ultimo_mes": ("Repetir el último mes", "#8a929c", ":"),
-    "regresion": ("Regresión (Ridge)", "#c2570c", "--"),
-    "arbol": ("Árbol de decisión", "#2436e0", "--"),
+    "real": ("Real", BLANCO, "-"),
+    "ultimo_mes": ("Repetir el último mes", GRIS, ":"),
+    "regresion": ("Regresión (Ridge)", AMARILLO, "-"),
+    "arbol": ("Árbol de decisión", AZUL, "--"),
 }
 
 
 def dibujar(previsiones, destino: Path) -> None:
+    plt.rcParams.update(ESTILO)
     fig, ejes = plt.subplots(2, 3, figsize=(12, 6.2), layout="constrained")
     for eje, (categoria, grupo) in zip(ejes.flat, previsiones.groupby("categoria")):
         etiquetas = grupo["mes"].dt.strftime("%m/%y")
         for columna, (nombre, color, trazo) in ESTILOS.items():
             eje.plot(etiquetas, grupo[columna] / 1000, trazo, color=color, lw=2, label=nombre)
-        eje.set_title(categoria, loc="left", fontweight="bold")
+        eje.set_title(TILDES.get(categoria, categoria))
         eje.set_ylim(bottom=0)
-        eje.spines[["top", "right"]].set_visible(False)
-        eje.grid(axis="y", color="#e3e6ea")
     fig.supylabel("Ingresos del mes, en miles")
     fig.legend(
         *ejes.flat[0].get_legend_handles_labels(),
         loc="outside upper center",
         ncols=4,
-        frameon=False,
     )
     destino.parent.mkdir(parents=True, exist_ok=True)
     fig.savefig(destino, dpi=130)
