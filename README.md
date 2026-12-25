@@ -1,5 +1,7 @@
 # Previsión de ventas
 
+**[Pruébalo en mi web](https://cristinagonzalez.vercel.app/proyectos/ventas)**
+
 **¿Se puede prever el mes siguiente mejor que repitiendo el último?**
 
 Proyecto en Python que limpia ventas con errores, las analiza con SQL y compara dos modelos con una regla sencilla. **Los datos son sintéticos** y los errores están puestos a propósito.
